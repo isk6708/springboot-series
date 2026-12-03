@@ -1,0 +1,91 @@
+name: Sync CI/CD files to main
+
+# ── WHAT IT DOES ─────────────────────────────────────────────────────────
+# When workflow files change on nov-2026, copy ONLY those files to main.
+# The rest of main (niise-demo etc.) is NOT touched — this is not a merge.
+#
+# Why main needs them: GitHub shows the "Run workflow" button
+# (workflow_dispatch) only for workflows that exist on the DEFAULT branch (main).
+#
+# ── ONE-TIME SETUP ───────────────────────────────────────────────────────
+# GITHUB_TOKEN is NOT allowed to push changes to .github/workflows/*,
+# so this needs a Personal Access Token:
+#   1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate
+#      • Repository access: Only select → isk6708/springboot-series
+#      • Permissions: Contents = Read and write, Workflows = Read and write
+#   2. Repo → Settings → Secrets and variables → Actions → New repository secret
+#      • Name: SYNC_TOKEN   Value: <the token>
+#
+# ── NOTES ────────────────────────────────────────────────────────────────
+# • Files added/changed on nov-2026 are copied. Files that exist ONLY on main
+#   (e.g. niise_demo-ci.yml) are kept. Deleting a workflow on nov-2026 does
+#   NOT delete it on main — delete it there by hand.
+# • The sync commit has [skip ci] so it does not trigger main's own CI.
+# • To also sync the Kubernetes manifests, add "k8s" to SYNC_PATHS.
+
+on:
+  push:
+    branches: [nov-2026]
+    paths:
+      - '.github/workflows/**'
+  workflow_dispatch:        # manual re-sync: Actions → this workflow → Run (pick nov-2026)
+
+permissions:
+  contents: read            # the push itself uses SYNC_TOKEN
+
+concurrency:
+  group: sync-cicd-to-main
+  cancel-in-progress: false
+
+env:
+  TARGET_BRANCH: main
+  SYNC_PATHS: .github/workflows      # space-separated, e.g. ".github/workflows k8s"
+
+jobs:
+  sync:
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check SYNC_TOKEN exists
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          if [ -z "$SYNC_TOKEN" ]; then
+            echo "::error::Secret SYNC_TOKEN is missing. See ONE-TIME SETUP at the top of this file."
+            exit 1
+          fi
+
+      - name: Checkout ${{ env.TARGET_BRANCH }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET_BRANCH }}
+          fetch-depth: 0
+          token: ${{ secrets.SYNC_TOKEN }}
+
+      - name: Copy CI/CD files from ${{ github.ref_name }}
+        env:
+          SOURCE: ${{ github.ref_name }}
+        run: |
+          git fetch origin "$SOURCE"
+          git checkout "origin/$SOURCE" -- $SYNC_PATHS
+          git status --short
+
+      - name: Commit & push to ${{ env.TARGET_BRANCH }}
+        env:
+          SOURCE: ${{ github.ref_name }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then
+            echo "✅ $TARGET_BRANCH already up to date — nothing to sync." >> $GITHUB_STEP_SUMMARY
+            exit 0
+          fi
+          CHANGED=$(git diff --cached --name-only)
+          git commit -m "Sync CI/CD files from $SOURCE (${GITHUB_SHA::7}) [skip ci]"
+          git push origin "HEAD:$TARGET_BRANCH"
+          {
+            echo "### 🔁 Synced to \`$TARGET_BRANCH\`"
+            echo '```'
+            echo "$CHANGED"
+            echo '```'
+          } >> $GITHUB_STEP_SUMMARY

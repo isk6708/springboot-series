@@ -1,0 +1,21 @@
+# ─────────────────────────────────────────────────────────────────────
+# Step 4 — OPTION 1: NodePort (simplest)
+# Open: http://192.168.20.113:30117
+# NodePort range is 30000–32767. Any node IP works, not only .113.
+# ─────────────────────────────────────────────────────────────────────
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-raj-nodeport
+  namespace: lab-raj
+  labels:
+    app.kubernetes.io/name: lab-raj
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: lab-raj
+  ports:
+    - name: http
+      port: 8117
+      targetPort: http
+      nodePort: 30117

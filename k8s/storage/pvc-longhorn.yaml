@@ -1,0 +1,22 @@
+# ─────────────────────────────────────────────────────────────────────
+# Step 2 — OPTION B: Longhorn (distributed block storage by SUSE/Rancher)
+# • Install Longhorn first (see DEPLOY-K8S.md, section 3B).
+# • Volume is replicated across nodes → pod can move to another node
+#   and keep its data. Snapshots/backups from the Longhorn UI.
+# • Good for: multi-node clusters, teaching real storage concepts.
+# Import ONLY ONE of the storage options (A or B).
+# ─────────────────────────────────────────────────────────────────────
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lab-raj-data
+  namespace: lab-raj
+  labels:
+    app.kubernetes.io/name: lab-raj
+spec:
+  accessModes:
+    - ReadWriteOnce          # SQLite = one writer → RWO is correct
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
