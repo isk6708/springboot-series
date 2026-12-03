@@ -41,6 +41,37 @@ file would corrupt it. So we use `replicas: 1`, `strategy: Recreate` and a `Read
 2. Check that the package is **Public** (GitHub → Packages → `lab-raj-fullstack`).
 3. Rancher → **☰ → Cluster Management**: the K3s cluster (192.168.20.113) shows **Active**.
 
+### 1.1 CPU architecture: amd64 (default) or arm64
+
+When you click **Run workflow**, choose **platform**:
+
+| Choice | Builds | Tags pushed | Use when |
+|---|---|---|---|
+| `amd64` *(default)* | `linux/amd64` | `latest`, `sha-xxx`, `1.0.0` | All nodes are Intel/AMD (most VMs, PCs) |
+| `arm64` | `linux/arm64` | `latest-arm64`, `sha-xxx-arm64`, `1.0.0-arm64` | ARM nodes: Raspberry Pi 4/5, Apple Silicon VMs, AWS Graviton, Oracle Ampere |
+| `both` | `linux/amd64` + `linux/arm64` in **one** tag | `latest`, `sha-xxx`, `1.0.0` | Mixed cluster, or you want one image for every student |
+
+Check your nodes: Rancher → *Cluster → Nodes* → column/label **`kubernetes.io/arch`**
+(or `kubectl get nodes -L kubernetes.io/arch`).
+
+- `both` is the safest choice for teaching. Kubernetes (and `docker pull`) automatically picks
+  the variant that matches each node's CPU.
+- ⚠ Building `amd64` again **replaces** `latest` with an amd64-only image, so arm64 nodes using
+  `latest` stop working. Use `both` if anyone uses arm64.
+- For an `arm64`-only build, set the image in `01-deployment.yaml` to `:latest-arm64`.
+- For a single-architecture image on a mixed cluster, uncomment the `nodeSelector`
+  (`kubernetes.io/arch`) in `01-deployment.yaml` so the pod lands on a matching node.
+- Why the arm64 build is still fast: the Dockerfile builds Angular and Maven with
+  `--platform=$BUILDPLATFORM` (natively on the amd64 runner, because the output is CPU-independent). Only the
+  small runtime stage runs under QEMU emulation.
+
+Building locally on your PC (Docker Desktop):
+```bash
+docker buildx build --platform linux/amd64 -t lab-raj:amd64 --load .
+docker buildx build --platform linux/arm64 -t lab-raj:arm64 --load .
+docker buildx imagetools inspect ghcr.io/isk6708/lab-raj-fullstack:latest   # shows Platform: lines
+```
+
 ---
 
 ## 2. Step 1 — Namespace + Secret
@@ -176,7 +207,7 @@ You can import both options at the same time because they use different Service 
 
 ## 6. Updating to a new image
 
-1. Run the GitHub workflow again.
+1. Run the GitHub workflow again, choosing the same **platform** as before (see 1.1).
 2. Rancher → *Deployments → lab-raj → ⋮ → Redeploy*. Because of `imagePullPolicy: Always`,
    this pulls the new `:latest`.
 3. Better practice: use the `sha-xxxxxxx` tag from the Actions summary.
@@ -191,6 +222,8 @@ With `Recreate` there are a few seconds of downtime during an update. This is ex
 
 | Symptom | Likely cause → fix |
 |---|---|
+| `exec format error` in pod logs | Image CPU ≠ node CPU. Rebuild with platform `both`, or use `:latest-arm64` + `nodeSelector` |
+| `no matching manifest for linux/arm64` | The tag has no arm64 variant. Rebuild with `arm64` or `both` |
 | `ImagePullBackOff` | Package still private, or the tag doesn't exist (`:latest` is only built on `main`/`nov-2026`) |
 | PVC `Pending` (local-path) | Normal until the pod is scheduled |
 | PVC `Pending` (Longhorn) | Longhorn not installed/ready, or `iscsid` not running on the nodes |

@@ -1,7 +1,16 @@
 # syntax=docker/dockerfile:1
 
+# ── Multi-architecture (amd64 / arm64) ───────────────────────────────────
+# Stages 1 and 2 run on the BUILD machine's own CPU ($BUILDPLATFORM):
+# the Angular bundle (JS/CSS) and the Spring Boot JAR are the same for every CPU,
+# so there is no need to build them under slow emulation.
+# Only stage 3 (the runtime image) is created per TARGET platform.
+#   docker buildx build --platform linux/amd64 .               (default)
+#   docker buildx build --platform linux/arm64 .
+#   docker buildx build --platform linux/amd64,linux/arm64 .   (multi-arch, needs --push)
+
 # ───────────── Stage 1: build Angular (lab-app-auth) ─────────────
-FROM node:22-alpine AS frontend
+FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend
 WORKDIR /build/lab-app-auth
 
 # Install dependencies first (cached unless package*.json changes)
@@ -18,7 +27,7 @@ RUN npx ng build --configuration production
 
 
 # ───────────── Stage 2: build Spring Boot (lab-raj) with Angular inside ─────────────
-FROM eclipse-temurin:17-jdk AS backend
+FROM --platform=$BUILDPLATFORM eclipse-temurin:17-jdk AS backend
 WORKDIR /build/lab-raj
 
 # Maven wrapper + pom first (dependency download is cached)
@@ -39,7 +48,9 @@ RUN ./mvnw -B -Dmaven.test.skip=true package
 # RUN ./mvnw -B package
 
 
-# ───────────── Stage 3: small runtime image ─────────────
+# ───────────── Stage 3: small runtime image (one per target platform) ─────────────
+# eclipse-temurin:17-jre is published for linux/amd64 and linux/arm64;
+# sqlite-jdbc already contains native libraries for both CPUs.
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 

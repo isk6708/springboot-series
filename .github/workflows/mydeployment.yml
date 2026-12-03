@@ -10,6 +10,15 @@ on:
         description: 'Optional version tag for the image (e.g. 1.0.0). Leave empty to skip.'
         required: false
         default: ''
+      platform:
+        description: 'CPU architecture: amd64 (default, Intel/AMD), arm64 (Raspberry Pi, Apple Silicon VM, Graviton/Ampere), or both (one multi-arch image)'
+        type: choice
+        required: true
+        default: amd64
+        options:
+          - amd64
+          - arm64
+          - both
 
 # Automatic triggers are disabled on purpose. Uncomment to enable later:
 #  push:
@@ -72,6 +81,32 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Decide platforms + tag suffix from the "platform" input
+      #   amd64 → linux/amd64                 tags: latest, sha-xxx, 1.0.0
+      #   arm64 → linux/arm64                 tags: latest-arm64, sha-xxx-arm64, 1.0.0-arm64
+      #   both  → linux/amd64,linux/arm64     tags: latest, sha-xxx, 1.0.0 (multi-arch:
+      #           each node pulls the right CPU version automatically)
+      - name: Resolve target platform(s)
+        id: plat
+        run: |
+          case "${{ inputs.platform || 'amd64' }}" in
+            amd64) P="linux/amd64";             S="" ;;
+            arm64) P="linux/arm64";             S="-arm64" ;;
+            both)  P="linux/amd64,linux/arm64"; S="" ;;
+            *) echo "::error::Unknown platform '${{ inputs.platform }}'"; exit 1 ;;
+          esac
+          echo "platforms=$P" >> "$GITHUB_OUTPUT"
+          echo "suffix=$S"    >> "$GITHUB_OUTPUT"
+          echo "Building for: $P (tag suffix: '${S:-none}')"
+
+      # QEMU lets the amd64 GitHub runner build the arm64 runtime stage.
+      # (Angular + Maven stages run natively thanks to $BUILDPLATFORM in the Dockerfile.)
+      - name: Set up QEMU (only for arm64 / both)
+        if: contains(steps.plat.outputs.platforms, 'arm64')
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -87,6 +122,9 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          flavor: |
+            latest=false
+            suffix=${{ steps.plat.outputs.suffix }},onlatest=true
           tags: |
             type=ref,event=branch
             type=sha,prefix=sha-
@@ -98,16 +136,28 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
+          platforms: ${{ steps.plat.outputs.platforms }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ inputs.platform || 'amd64' }}
+          cache-to: type=gha,mode=max,scope=${{ inputs.platform || 'amd64' }}
 
       - name: Summary
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          PLATFORMS: ${{ steps.plat.outputs.platforms }}
         run: |
-          echo "### 🐳 Image published" >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          echo "${{ steps.meta.outputs.tags }}" >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          echo "Run: \`docker run -p 8117:8117 ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest\`" >> $GITHUB_STEP_SUMMARY
+          FIRST_TAG=$(echo "$TAGS" | head -n1)
+          {
+            echo "### 🐳 Image published"
+            echo "**Platforms:** \`$PLATFORMS\`"
+            echo '```'
+            echo "$TAGS"
+            echo '```'
+            echo "**Manifest check** (\`docker buildx imagetools inspect\`):"
+            echo '```'
+            docker buildx imagetools inspect "$FIRST_TAG" | grep -E 'Name:|Platform:' || true
+            echo '```'
+            echo "Run: \`docker run -p 8117:8117 $FIRST_TAG\`"
+          } >> "$GITHUB_STEP_SUMMARY"

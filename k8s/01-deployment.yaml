@@ -24,6 +24,13 @@ spec:
       labels:
         app.kubernetes.io/name: lab-raj
     spec:
+      # ── CPU architecture ─────────────────────────────────────────────
+      # Image built with platform "both" → leave this commented out;
+      #   every node (amd64 or arm64) pulls the matching variant.
+      # Image built for ONE architecture → pin pods to matching nodes,
+      #   otherwise the pod fails with "exec format error".
+      # nodeSelector:
+      #   kubernetes.io/arch: amd64      # or: arm64
       securityContext:
         runAsNonRoot: true
         runAsUser: 1001        # same uid as "appuser" in the Dockerfile
@@ -33,6 +40,7 @@ spec:
         - name: lab-raj
           # Tip: for repeatable deploys use the sha tag from the
           # Actions summary, e.g. :sha-1a2b3c4, instead of :latest
+          # Built with platform "arm64" only? use :latest-arm64 (or :sha-xxx-arm64)
           image: ghcr.io/isk6708/lab-raj-fullstack:latest
           imagePullPolicy: Always
           ports:
