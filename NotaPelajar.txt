@@ -1,0 +1,140 @@
+HeiTech WIFI
+Password: 79225605
+SSID: Maxis_D89FEB
+
+Training Material
+repo: github.com/isk6708/springboot-series
+branch: dec-2026
+
+
+Kenapa Spring Boot - 
+ - RESTful - api - GET,POST, PUT/PATCH, DELETE....
+ - OOP - 
+ - Dependency Injection - 
+ - Backend platform
+ - Framework
+ - Opinionated - 
+ - Stand-alone
+ - Java - Strict
+ - Starter - initialzr
+ - Autoconfigure - maven, gradle - pom.xml
+ 
+Kenapa Angular
+ - OOP - 
+ - Front-end
+ - Framework of Javascript
+ - Strict - Typescript - superset JavaScript
+ - Support by Google - 
+ - SPA - 
+ - Component - DOM
+ - Starter - ng new
+ - npm - package manager
+
+Pemasangan / Installation
+-----------------------------
+1. Java - 17, 21, 24
+	java -version
+
+2. IDE - Vscode
+3. Node.js
+   node -v
+4. Maven 
+    mvn -v
+5. Git - version control
+
+Optional
+------------
+Postman - curl, swagger-ui
+SDKMAN
+
+Initialzr - https://start.spring.io/
+
+mvn spring-boot:run
+
+sqlite: heitechdb
+
+table: todo
+
+id
+title
+description
+completed
+
+users
+
+id
+email
+fullname
+hash_password
+
+
+sqlite3 heitechdata.db ".tables"
+
+mvn spring-boot:run
+
+http://localhost:8116/swagger-ui.html
+
+curl.exe -X POST http://localhost:8116/api/v1/todos -H "Content-Type: application/json" -d "{\"title\":\"Test Todo\",\"description\":\"Created on port 8116\",\"completed\":false}"
+
+curl.exe http://localhost:8116/api/v1/todos
+http://localhost:8116/api/v1/todos
+
+
+sqlite3 heitechdata.db "SELECT * FROM tasks;"
+
+Day 2
+------
+tasks/todo/users - table
+
+model - TodoEntity/UserEntity
+repository - TodoRepository/UserRepository
+service - TodoService/UserService
+dto - TodoDto/UserDto
+controller - TodoController/UserController
+
+
+Angular Framework
+---------------
+ng --version
+npm install -g @angular/cli
+npm install -g @angular/cli@15
+
+ng new lab-raj-app
+cd lab-raj-app
+npm install --legacy-peer-deps
+
+
+ng g c header
+ng g c navbar
+ng g c pages/task
+ng g c pages/task-form
+ng g c pages/user
+ng g c pages/login
+ng g c pages/register
+
+ng g i models/task --type=model
+ng g s apis/todo-api
+ng g s apis/auth-api
+
+ng g i models/auth --type=model
+ng g interceptor interceptors/auth
+ng g guard guards/auth --functional
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
