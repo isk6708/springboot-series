@@ -53,12 +53,12 @@ mvn spring-boot:run
 
 sqlite: heitechdb
 
-table: todo
+table: patients 
 
 id
-title
-description
-completed
+fullname
+idno
+details
 
 users
 
