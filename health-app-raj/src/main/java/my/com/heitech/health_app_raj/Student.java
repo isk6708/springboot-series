@@ -7,7 +7,7 @@ public class Student {
     public Student(Grades grades) {
         this.grades = grades;
     }
-
+    
     public void retrieveGrades() {
         grades.getGrades();
     }

@@ -8,6 +8,10 @@ public class HealthAppRajApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(HealthAppRajApplication.class, args);
+
+		Grades grades = new Grades();		
+		Student student = new Student(grades);
+		student.retrieveGrades();
 	}
 
 }
