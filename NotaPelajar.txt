@@ -76,11 +76,31 @@ mvn spring-boot:run
 curl -X POST http://localhost:8007/api/patients -H "Content-Type: application/json" -d "{\"fullname\":\"Ahmad bin Ali\",\"idno\":\"900101-14-1234\",\"details\":\"{\\\"bloodType\\\":\\\"O+\\\",\\\"allergies\\\":\\\"None\\\"}\"}"
 
 
-
-
-
-
 http://localhost:8007/swagger-ui.html
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 curl.exe -X POST http://localhost:8116/api/v1/todos -H "Content-Type: application/json" -d "{\"title\":\"Test Todo\",\"description\":\"Created on port 8116\",\"completed\":false}"
 
