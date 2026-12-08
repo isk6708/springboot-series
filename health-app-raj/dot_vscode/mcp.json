@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "health-app-raj": {
+      "type": "http",
+      "url": "http://localhost:8007/mcp"
+    }
+  }
+}
