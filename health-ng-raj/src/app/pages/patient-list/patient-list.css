@@ -144,3 +144,35 @@
   background-color: #fef2f2;
   border: 1px solid #fecaca;
 }
+
+.btn-add {
+  background-color: #0d9488;
+  color: #ffffff;
+  border: none;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-add:hover {
+  background-color: #0f766e;
+}
+
+.btn-edit {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  border: none;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-right: 0.4rem;
+}
+
+.btn-edit:hover {
+  background-color: #bae6fd;
+}

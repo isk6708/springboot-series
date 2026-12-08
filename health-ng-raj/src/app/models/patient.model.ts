@@ -9,3 +9,18 @@ export interface Patient {
 export interface PatientAdmin extends Patient {
   id: number;
 }
+
+export interface GeneralPatient {
+  fullname: string;
+  idno: string;
+  details?: string;
+  
+}
+
+export interface PatientSearch extends GeneralPatient {
+  age?: number;
+}
+
+export interface PatientSearchEncounter extends GeneralPatient {
+  dependant?: string;
+}

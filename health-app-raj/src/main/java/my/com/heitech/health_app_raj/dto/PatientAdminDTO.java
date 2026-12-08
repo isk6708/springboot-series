@@ -14,4 +14,5 @@ public class PatientAdminDTO {
     @NotNull(message = "ID No is required")
     private String idno;
     private String details;
+    private String deceased;
 }

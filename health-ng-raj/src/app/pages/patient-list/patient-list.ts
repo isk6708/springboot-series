@@ -1,7 +1,8 @@
 // import { Component } from '@angular/core';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, Output, EventEmitter } from '@angular/core';
 import type { PatientAdmin } from '../../models/patient.model';
 import { HttpClient } from '@angular/common/http';
+import { PatientService } from '../../apis/patient-api';
 
 @Component({
   selector: 'app-patient-list',
@@ -10,7 +11,10 @@ import { HttpClient } from '@angular/common/http';
   styleUrl: './patient-list.css',
 })
 export class PatientList implements OnInit {
+  @Output() edit = new EventEmitter<PatientAdmin>();
+  @Output() add = new EventEmitter<void>();
   private http = inject(HttpClient);
+  private patientService = inject(PatientService);
   private apiUrl = 'http://localhost:8007/api';
 
   // Reactive state with Signals
@@ -39,7 +43,7 @@ export class PatientList implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.http.get<PatientAdmin[]>(`${this.apiUrl}/admin/patients`).subscribe({
+    this.patientService.getAdminPatients().subscribe({
       next: (data) => {
         this.patients.set(data);
         this.isLoading.set(false);
@@ -60,7 +64,7 @@ export class PatientList implements OnInit {
   deletePatient(id: number): void {
     if (!confirm('Are you sure you want to delete this patient?')) return;
 
-    this.http.delete(`${this.apiUrl}/patients/${id}`).subscribe({
+    this.patientService.deletePatient(id).subscribe({
       next: () => {
         // Update signal state immediately without reloading the page
         this.patients.update((list) => list.filter((p) => p.id !== id));

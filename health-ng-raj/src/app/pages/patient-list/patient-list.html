@@ -16,7 +16,23 @@
       <button type="button" class="btn-refresh" (click)="loadPatients()">
         Refresh
       </button>
+      <button type="button" class="btn-add" (click)="add.emit()">
+        + Add Patient
+      </button>
     </div>
+
+    <!-- <div class="actions">
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by Name or IC / ID No..."
+        [value]="searchTerm()"
+        (input)="onSearch($event)"
+      />
+      <button type="button" class="btn-refresh" (click)="loadPatients()">
+        Refresh
+      </button>
+    </div> -->
   </div>
 
   @if (isLoading()) {
@@ -45,6 +61,14 @@
               <td><span class="badge-ic">{{ patient.idno }}</span></td>
               <td class="details-cell">{{ patient.details || '—' }}</td>
               <td class="text-right">
+                <button type="button" class="btn-edit" (click)="edit.emit(patient)">
+                    Edit
+                </button>
+                <button type="button" class="btn-delete" (click)="deletePatient(patient.id)">
+                    Delete
+                </button>
+              </td>
+              <!-- <td class="text-right">
                 <button
                   type="button"
                   class="btn-delete"
@@ -52,7 +76,7 @@
                 >
                   Delete
                 </button>
-              </td>
+              </td> -->
             </tr>
           }
         </tbody>
