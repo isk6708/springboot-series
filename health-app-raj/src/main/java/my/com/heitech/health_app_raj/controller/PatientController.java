@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 
 @RestController
 // @RequestMapping("/api/patients")
+@CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 public class PatientController {
 
