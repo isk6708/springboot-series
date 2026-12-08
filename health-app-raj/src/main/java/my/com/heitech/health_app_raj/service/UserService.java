@@ -5,6 +5,8 @@ import my.com.heitech.health_app_raj.entity.User;
 import my.com.heitech.health_app_raj.exception.DuplicateResourceException;
 import my.com.heitech.health_app_raj.exception.NotFoundException;
 import my.com.heitech.health_app_raj.repository.UserRepository;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,13 +16,22 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
 
     // Create a new user (blocks duplicate email)
     public User createUser(User user) {
         if (userRepository.existsByEmail(user.getEmail())) {
             throw new DuplicateResourceException("User with email " + user.getEmail() + " already exists.");
         }
-        return userRepository.save(user);
+
+        User userToSave = new User();
+        userToSave.setEmail(user.getEmail());
+        userToSave.setFullname(user.getFullname());
+        // userToSave.setPassword(user.getPassword());
+        userToSave.setPassword(passwordEncoder.encode(user.getPassword()));
+
+        return userRepository.save(userToSave);
     }
 
     // Get all users
@@ -56,6 +67,7 @@ public class UserService {
 
         existing.setEmail(updatedDetails.getEmail());
         existing.setFullname(updatedDetails.getFullname());
+        existing.setPassword(passwordEncoder.encode(updatedDetails.getPassword()));
         return userRepository.save(existing);
     }
 

@@ -42,7 +42,9 @@ public class UserMcpTools {
     public User createUser(
             @ToolParam(description = "Unique email address of the user") String email,
             @ToolParam(description = "Full name of the user") String fullname) {
-        User user = new User(null, email, fullname);
+        User user = new User();
+        user.setEmail(email);
+        user.setFullname(fullname);
         return userService.createUser(user);
     }
 
@@ -51,7 +53,10 @@ public class UserMcpTools {
             @ToolParam(description = "The numeric database ID of the user to update") Long id,
             @ToolParam(description = "Updated email address") String email,
             @ToolParam(description = "Updated full name") String fullname) {
-        User updated = new User(id, email, fullname);
+        User updated = new User();
+        updated.setId(id);
+        updated.setEmail(email);
+        updated.setFullname(fullname);
         return userService.updateUser(id, updated);
     }
 
