@@ -116,13 +116,14 @@ npm run start
 
 ng g c header
 ng g c navbar
-ng g c pages/task
-ng g c pages/task-form
-ng g c pages/user
+ng g c pages/patient-list
+ng g c pages/patient-form
+
+ng g c pages/user-profile
 ng g c pages/login
 ng g c pages/register
 
-ng g i models/task --type=model
+ng g i models/patient --type=model
 ng g s apis/patient-api
 ng g s apis/auth-api
 

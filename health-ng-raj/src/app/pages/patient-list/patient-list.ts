@@ -1,13 +1,7 @@
 // import { Component } from '@angular/core';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import type { PatientAdmin } from '../../models/patient.model';
 import { HttpClient } from '@angular/common/http';
-
-export interface PatientAdmin {
-  id: number;
-  fullname: string;
-  idno: string;
-  details: string;
-}
 
 @Component({
   selector: 'app-patient-list',
