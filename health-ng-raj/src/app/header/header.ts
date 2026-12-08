@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
 @Component({
   selector: 'app-header',
@@ -8,5 +8,6 @@ import { Component } from '@angular/core';
 })
 export class Header {
   appName = 'HeiTech Health';
-  subtitle = 'Patient & Clinical Management System';
+  // subtitle = 'Patient & Clinical Management System';
+  subtitle = signal('Patient & Clinical Management System');
 }
