@@ -8,16 +8,5 @@ import { Component } from '@angular/core';
 })
 export class Header {
   appName = 'HeiTech Health';
-  isMenuOpen = false;
-  activeLink = 'patients';
-
-  toggleMenu(): void {
-    this.isMenuOpen = !this.isMenuOpen;
-  }
-
-  selectLink(link: string, event: Event): void {
-    event.preventDefault();
-    this.activeLink = link;
-    this.isMenuOpen = false;
-  }
+  subtitle = 'Patient & Clinical Management System';
 }
