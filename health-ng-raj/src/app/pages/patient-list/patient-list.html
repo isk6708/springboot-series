@@ -1,0 +1,62 @@
+<section class="page-card">
+  <div class="page-header">
+    <div>
+      <h2>Patient Directory</h2>
+      <p class="subtitle">Total Registered: {{ filteredPatients().length }}</p>
+    </div>
+
+    <div class="actions">
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by Name or IC / ID No..."
+        [value]="searchTerm()"
+        (input)="onSearch($event)"
+      />
+      <button type="button" class="btn-refresh" (click)="loadPatients()">
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="state-box">Loading patient records...</div>
+  } @else if (errorMessage()) {
+    <div class="state-box error">{{ errorMessage() }}</div>
+  } @else if (filteredPatients().length === 0) {
+    <div class="state-box">No patient records found.</div>
+  } @else {
+    <div class="table-wrapper">
+      <table class="patient-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>IC / ID No</th>
+            <th>Medical Details (JSON)</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (patient of filteredPatients(); track patient.id) {
+            <tr>
+              <td>#{{ patient.id }}</td>
+              <td class="fw-bold">{{ patient.fullname }}</td>
+              <td><span class="badge-ic">{{ patient.idno }}</span></td>
+              <td class="details-cell">{{ patient.details || '—' }}</td>
+              <td class="text-right">
+                <button
+                  type="button"
+                  class="btn-delete"
+                  (click)="deletePatient(patient.id)"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

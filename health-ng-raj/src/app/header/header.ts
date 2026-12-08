@@ -6,7 +6,7 @@ import { Component, signal } from '@angular/core';
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
-export class Header {
+export class HeaderComponent {
   appName = 'HeiTech Health';
   // subtitle = 'Patient & Clinical Management System';
   subtitle = signal('Patient & Clinical Management System');
