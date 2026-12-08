@@ -40,6 +40,14 @@ public class UserController {
         return new ResponseEntity<>(responseDTO, HttpStatus.CREATED);
     }
 
+    @PostMapping("/api/auth/register")
+    public ResponseEntity<UserDTO> registerUser(@Valid @RequestBody UserDTO registerDTO) {
+        User userRequest = modelMapper.map(registerDTO, User.class);
+        User savedUser = userService.createUser(userRequest);
+        UserDTO responseDTO = modelMapper.map(savedUser, UserDTO.class);
+        return new ResponseEntity<>(responseDTO, HttpStatus.CREATED);
+    }
+
     // 3. Get all users (without 'id')
     @GetMapping("/api/users")
     public ResponseEntity<List<UserDTO>> getAllUsers() {
