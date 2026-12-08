@@ -102,10 +102,16 @@ https://angular.dev/reference/versions
 ng --version
 npm install -g @angular/cli
 npm install -g @angular/cli@15
+npm install -g @angular/cli@^19.2.0
 
-ng new lab-raj-app
+ng new health-ng-raj
 cd lab-raj-app
 npm install --legacy-peer-deps
+
+ng serve
+ng serve --port 4201
+
+npm run start
 
 
 ng g c header
