@@ -38,6 +38,8 @@ Pemasangan / Installation
 2. IDE - Vscode
 3. Node.js
    node -v
+   npm -v
+
 4. Maven 
     mvn -v
 5. Git - version control
@@ -79,50 +81,24 @@ curl -X POST http://localhost:8007/api/patients -H "Content-Type: application/js
 http://localhost:8007/swagger-ui.html
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-curl.exe -X POST http://localhost:8116/api/v1/todos -H "Content-Type: application/json" -d "{\"title\":\"Test Todo\",\"description\":\"Created on port 8116\",\"completed\":false}"
-
-curl.exe http://localhost:8116/api/v1/todos
-http://localhost:8116/api/v1/todos
-
-
-sqlite3 heitechdata.db "SELECT * FROM tasks;"
+sqlite3 health_app.db "SELECT * FROM tasks;"
 
 Day 2
 ------
-tasks/todo/users - table
+patients/users - table
 
-model - TodoEntity/UserEntity
-repository - TodoRepository/UserRepository
-service - TodoService/UserService
-dto - TodoDto/UserDto
-controller - TodoController/UserController
+model - Patient/User
+repository - PatientRepository/UserRepository
+service - PatientService/UserService
+dto - PatientDto/UserDto
+controller - PatientController/UserController
 
 
 Angular Framework
 ---------------
+
+https://angular.dev/reference/versions
+
 ng --version
 npm install -g @angular/cli
 npm install -g @angular/cli@15
@@ -141,7 +117,7 @@ ng g c pages/login
 ng g c pages/register
 
 ng g i models/task --type=model
-ng g s apis/todo-api
+ng g s apis/patient-api
 ng g s apis/auth-api
 
 ng g i models/auth --type=model
