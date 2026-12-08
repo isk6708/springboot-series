@@ -1,1 +1,53 @@
-<p>header works!</p>
+<header class="navbar">
+  <div class="navbar-container">
+    <!-- Brand / Logo -->
+    <a href="#" class="brand" (click)="selectLink('patients', $event)">
+      <span class="brand-icon" aria-hidden="true">+</span>
+      <span class="brand-text">{{ appName }}</span>
+    </a>
+
+    <!-- Mobile Hamburger Button -->
+    <button
+      type="button"
+      class="menu-toggle"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="isMenuOpen"
+      aria-label="Toggle navigation menu"
+    >
+      ☰
+    </button>
+
+    <!-- Dummy Navigation Links -->
+    <nav class="nav-links" [class.open]="isMenuOpen">
+      <a
+        href="#"
+        [class.active]="activeLink === 'patients'"
+        (click)="selectLink('patients', $event)"
+      >
+        Patients
+      </a>
+      <a
+        href="#"
+        [class.active]="activeLink === 'users'"
+        (click)="selectLink('users', $event)"
+      >
+        Users
+      </a>
+      <a
+        href="#"
+        [class.active]="activeLink === 'admin'"
+        (click)="selectLink('admin', $event)"
+      >
+        Admin Directory
+      </a>
+
+      <a
+        href="#"
+        class="btn-primary"
+        (click)="selectLink('register', $event)"
+      >
+        + Register Patient
+      </a>
+    </nav>
+  </div>
+</header>
