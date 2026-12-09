@@ -1,7 +1,8 @@
 // import { Component } from '@angular/core';
 import { Component, OnInit, computed, inject, signal, Output, EventEmitter } from '@angular/core';
 import type { PatientAdmin } from '../../models/patient.model';
-import { HttpClient } from '@angular/common/http';
+// import { HttpClient } from '@angular/common/http';
+import {Router} from '@angular/router';
 import { PatientService } from '../../apis/patient-api';
 
 @Component({
@@ -11,11 +12,12 @@ import { PatientService } from '../../apis/patient-api';
   styleUrl: './patient-list.css',
 })
 export class PatientList implements OnInit {
-  @Output() edit = new EventEmitter<PatientAdmin>();
-  @Output() add = new EventEmitter<void>();
-  private http = inject(HttpClient);
+  // @Output() edit = new EventEmitter<PatientAdmin>();
+  // @Output() add = new EventEmitter<void>();
+  // private http = inject(HttpClient);
   private patientService = inject(PatientService);
-  private apiUrl = 'http://localhost:8007/api';
+  // private apiUrl = 'http://localhost:8007/api';
+  private router = inject(Router);
 
   // Reactive state with Signals
   patients = signal<PatientAdmin[]>([]);
@@ -59,6 +61,14 @@ export class PatientList implements OnInit {
   onSearch(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.searchTerm.set(value);
+  }
+
+  goToAdd(): void {
+    this.router.navigate(['/patients/new']);
+  }
+
+  goToEdit(id: number): void {
+    this.router.navigate(['/patients/edit', id]);
   }
 
   deletePatient(id: number): void {

@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, signal, SimpleChanges, inject } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Patient, PatientAdmin } from '../../models/patient.model';
 import { PatientService } from '../../apis/patient-api';
@@ -10,15 +11,16 @@ import { PatientService } from '../../apis/patient-api';
   templateUrl: './patient-form.html',
   styleUrl: './patient-form.css'
 })
-export class PatientFormComponent implements OnChanges {
+export class PatientFormComponent implements OnInit {
   private patientService = inject(PatientService);
-
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
   // Pass a PatientAdmin object here when editing; leave null when creating
-  @Input() patientToEdit: PatientAdmin | null = null;
+  // @Input() patientToEdit: PatientAdmin | null = null;
 
   // Notifies the parent component when save/update finishes or user clicks Cancel
-  @Output() saved = new EventEmitter<void>();
-  @Output() cancelled = new EventEmitter<void>();
+  // @Output() saved = new EventEmitter<void>();
+  // @Output() cancelled = new EventEmitter<void>();
 
   patient: Patient = {
     fullname: '',
@@ -26,75 +28,90 @@ export class PatientFormComponent implements OnChanges {
     details: ''
   };
 
-  isEditMode = false;
-  isSubmitting = false;
-  successMessage = '';
-  errorMessage = '';
+  // patientId: number | null = null;
+  // isEditMode = false;
+  // isLoadingData = false;
+  // isSubmitting = false;
+  // successMessage = '';
+  // errorMessage = '';
 
-  // Automatically populates the form whenever patientToEdit changes
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['patientToEdit']) {
-      if (this.patientToEdit) {
-        this.isEditMode = true;
-        this.patient = {
-          fullname: this.patientToEdit.fullname,
-          idno: this.patientToEdit.idno,
-          details: this.patientToEdit.details || ''
-        };
-      } else {
-        this.resetToCreateMode();
+  patientId = signal<number | null>(null);
+  isEditMode = signal(false);
+  isLoadingData = signal(false);
+  isSubmitting = signal(false);
+  errorMessage = signal('');
+
+  ngOnInit(): void {
+    // Subscribe to paramMap so it works both on initial load and route param changes
+    this.route.paramMap.subscribe((params) => {
+      const idParam = params.get('id');
+      if (idParam) {
+        const id = Number(idParam);
+        this.patientId.set(id);
+        this.isEditMode.set(true);
+        this.loadPatient(id);
       }
-      this.successMessage = '';
-      this.errorMessage = '';
-    }
+    });
+  }
+  
+  private loadPatient(id: number): void {
+    this.isLoadingData.set(true);
+    this.errorMessage.set('');
+
+    this.patientService.getPatientById(id).subscribe({
+      next: (data) => {
+        this.patient = {
+          fullname: data.fullname,
+          idno: data.idno,
+          details: data.details || ''
+        };
+        this.isLoadingData.set(false);
+      },
+      error: (err) => {
+        console.error('Error loading patient:', err);
+        this.errorMessage.set(
+          err.status === 403 || err.status === 401
+            ? 'Unauthorized: Check JWT token or Spring Security rules for GET /api/patients/{id}.'
+            : 'Failed to load patient details.'
+        );
+        this.isLoadingData.set(false);
+      }
+    });
   }
 
   onSubmit(form: NgForm): void {
     if (form.invalid) return;
 
-    this.isSubmitting = true;
-    this.successMessage = '';
-    this.errorMessage = '';
+    this.isSubmitting.set(true);
+    this.errorMessage.set('');
 
-    if (this.isEditMode && this.patientToEdit) {
-      // UPDATE existing patient (PUT /api/patients/{id})
-      this.patientService.updatePatient(this.patientToEdit.id, this.patient).subscribe({
-        next: (updated) => {
-          this.isSubmitting = false;
-          this.successMessage = `Patient "${updated.fullname}" updated successfully!`;
-          this.saved.emit();
+    const currentId = this.patientId();
+    if (this.isEditMode() && currentId !== null) {
+      this.patientService.updatePatient(currentId, this.patient).subscribe({
+        next: () => {
+          this.isSubmitting.set(false);
+          this.router.navigate(['/patients']);
         },
         error: (err) => {
-          this.isSubmitting = false;
-          this.errorMessage = err.error?.message || 'Failed to update patient.';
+          this.isSubmitting.set(false);
+          this.errorMessage.set(err.error?.message || 'Failed to update patient.');
         }
       });
     } else {
-      // CREATE new patient (POST /api/patients)
       this.patientService.createPatient(this.patient).subscribe({
-        next: (created) => {
-          this.isSubmitting = false;
-          this.successMessage = `Patient "${created.fullname}" registered successfully!`;
-          form.resetForm();
-          this.saved.emit();
+        next: () => {
+          this.isSubmitting.set(false);
+          this.router.navigate(['/patients']);
         },
         error: (err) => {
-          this.isSubmitting = false;
-          this.errorMessage = err.error?.message || 'Failed to register patient.';
+          this.isSubmitting.set(false);
+          this.errorMessage.set(err.error?.message || 'Failed to register patient.');
         }
       });
     }
   }
 
-  onCancel(form: NgForm): void {
-    form.resetForm();
-    this.resetToCreateMode();
-    this.cancelled.emit();
-  }
-
-  private resetToCreateMode(): void {
-    this.isEditMode = false;
-    this.patientToEdit = null;
-    this.patient = { fullname: '', idno: '', details: '' };
+  onCancel(): void {
+    this.router.navigate(['/patients']);
   }
 }

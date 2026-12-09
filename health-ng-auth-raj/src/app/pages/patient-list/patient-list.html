@@ -16,7 +16,8 @@
       <button type="button" class="btn-refresh" (click)="loadPatients()">
         Refresh
       </button>
-      <button type="button" class="btn-add" (click)="add.emit()">
+      <!-- <button type="button" class="btn-add" (click)="add.emit()"> -->
+      <button type="button" class="btn-add" (click)="goToAdd()">
         + Add Patient
       </button>
     </div>
@@ -61,7 +62,8 @@
               <td><span class="badge-ic">{{ patient.idno }}</span></td>
               <td class="details-cell">{{ patient.details || '—' }}</td>
               <td class="text-right">
-                <button type="button" class="btn-edit" (click)="edit.emit(patient)">
+                <!-- <button type="button" class="btn-edit" (click)="edit.emit(patient)"> -->
+                <button type="button" class="btn-edit" (click)="goToEdit(patient.id)">
                     Edit
                 </button>
                 <button type="button" class="btn-delete" (click)="deletePatient(patient.id)">

@@ -1,77 +1,75 @@
 <section class="form-card">
   <div class="form-header">
-    <h2>{{ isEditMode ? 'Update Patient Record' : 'Register New Patient' }}</h2>
+    <h2>{{ isEditMode() ? 'Update Patient Record' : 'Register New Patient' }}</h2>
     <p class="subtitle">
-      {{ isEditMode ? 'Editing Patient ID #' + patientToEdit?.id : 'Enter patient details below to save to the directory.' }}
+      {{ isEditMode() ? 'Editing Patient ID #' + patientId() : 'Enter patient details below to save to the directory.' }}
     </p>
   </div>
 
-  @if (successMessage) {
-    <div class="alert alert-success">{{ successMessage }}</div>
+  @if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
   }
 
-  @if (errorMessage) {
-    <div class="alert alert-error">{{ errorMessage }}</div>
-  }
+  @if (isLoadingData()) {
+    <p>Loading patient details...</p>
+  } @else {
+    <form #patientForm="ngForm" (ngSubmit)="onSubmit(patientForm)">
+      <div class="form-group">
+        <label for="fullname">Full Name <span class="required">*</span></label>
+        <input
+          type="text"
+          id="fullname"
+          name="fullname"
+          [(ngModel)]="patient.fullname"
+          #fullnameInput="ngModel"
+          required
+          placeholder="e.g. Ahmad bin Ali"
+        />
+        @if (fullnameInput.invalid && fullnameInput.touched) {
+          <small class="field-error">Full name is required.</small>
+        }
+      </div>
 
-  <form #patientForm="ngForm" (ngSubmit)="onSubmit(patientForm)">
-    <div class="form-group">
-      <label for="fullname">Full Name <span class="required">*</span></label>
-      <input
-        type="text"
-        id="fullname"
-        name="fullname"
-        [(ngModel)]="patient.fullname"
-        #fullnameInput="ngModel"
-        required
-        placeholder="e.g. Ahmad bin Ali"
-      />
-      @if (fullnameInput.invalid && fullnameInput.touched) {
-        <small class="field-error">Full name is required.</small>
-      }
-    </div>
+      <div class="form-group">
+        <label for="idno">IC / ID No <span class="required">*</span></label>
+        <input
+          type="text"
+          id="idno"
+          name="idno"
+          [(ngModel)]="patient.idno"
+          #idnoInput="ngModel"
+          required
+          placeholder="e.g. 900101-14-1234"
+        />
+        @if (idnoInput.invalid && idnoInput.touched) {
+          <small class="field-error">IC / ID No is required.</small>
+        }
+      </div>
 
-    <div class="form-group">
-      <label for="idno">IC / ID No <span class="required">*</span></label>
-      <input
-        type="text"
-        id="idno"
-        name="idno"
-        [(ngModel)]="patient.idno"
-        #idnoInput="ngModel"
-        required
-        placeholder="e.g. 900101-14-1234"
-      />
-      @if (idnoInput.invalid && idnoInput.touched) {
-        <small class="field-error">IC / ID No is required.</small>
-      }
-    </div>
+      <div class="form-group">
+        <label for="details">Medical Details (Optional / JSON)</label>
+        <textarea
+          id="details"
+          name="details"
+          rows="4"
+          [(ngModel)]="patient.details"
+          placeholder='e.g. {"bloodType": "O+", "allergies": "None"}'
+        ></textarea>
+      </div>
 
-    <div class="form-group">
-      <label for="details">Medical Details (Optional / JSON)</label>
-      <textarea
-        id="details"
-        name="details"
-        rows="4"
-        [(ngModel)]="patient.details"
-        placeholder='e.g. {"bloodType": "O+", "allergies": "None"}'
-      ></textarea>
-    </div>
-
-    <div class="form-actions">
-      @if (isEditMode) {
-        <button type="button" class="btn-cancel" (click)="onCancel(patientForm)">
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" (click)="onCancel()">
           Cancel
         </button>
-      }
 
-      <button
-        type="submit"
-        class="btn-submit"
-        [disabled]="patientForm.invalid || isSubmitting"
-      >
-        {{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update Patient' : 'Register Patient') }}
-      </button>
-    </div>
-  </form>
+        <button
+          type="submit"
+          class="btn-submit"
+          [disabled]="patientForm.invalid || isSubmitting()"
+        >
+          {{ isSubmitting() ? 'Saving...' : (isEditMode() ? 'Update Patient' : 'Register Patient') }}
+        </button>
+      </div>
+    </form>
+  }
 </section>
