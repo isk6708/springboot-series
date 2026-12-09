@@ -36,6 +36,7 @@ export class LoginComponent {
       next: () => {
         this.isSubmitting.set(false);
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/patients';
+        console.error('My URL:', returnUrl);
         this.router.navigateByUrl(returnUrl);
       },
       error: (err: HttpErrorResponse) => {

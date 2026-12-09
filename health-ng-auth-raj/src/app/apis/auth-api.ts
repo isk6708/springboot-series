@@ -22,7 +22,7 @@ export class AuthApi {
   private apiUrl = API_BASE_URL;
 
   private loginUrl = `${this.apiUrl}/login`;
-  private registerUrl = `${this.apiUrl}/users/register`;
+  private registerUrl = `${this.apiUrl}/auth/register`;
 
   // Signals = the UI (e.g. Navbar) updates automatically when we log in / out
   private token = signal<string | null>(localStorage.getItem(TOKEN_KEY));
