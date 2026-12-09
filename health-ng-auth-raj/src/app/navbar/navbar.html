@@ -1,1 +1,62 @@
-<p>navbar works!</p>
+<nav class="navbar">
+  <div class="navbar-container">
+    <!-- Mobile Menu Toggle -->
+    <button
+      type="button"
+      class="menu-toggle"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="isMenuOpen()"
+      aria-label="Toggle navigation"
+    >
+      ☰ Menu
+    </button>
+
+    <!-- Navigation Links -->
+    <div class="nav-content" [class.open]="isMenuOpen()">
+      @if (currentUser(); as user) {
+        <ul class="nav-list">
+          <li>
+            <a
+              routerLink="/patients"
+              routerLinkActive="active"
+              (click)="closeMenu()"
+            >
+              Patient List
+            </a>
+          </li>
+          <li>
+            <a
+              href="#"
+              (click)="onDummyLinkClick($event)"
+              title="Coming soon"
+            >
+              User List
+            </a>
+          </li>
+        </ul>
+
+        <!-- Logged-In User Info + Logout -->
+        <div class="nav-auth">
+          <span class="user-greeting">
+            Welcome, <strong>{{ user.fullname }}</strong>
+          </span>
+          <button type="button" class="btn-logout" (click)="onLogout()">
+            Logout
+          </button>
+        </div>
+      } @else {
+        <!-- Logged-Out State (Only Login visible) -->
+        <div class="nav-auth nav-auth-right">
+          <a
+            routerLink="/login"
+            routerLinkActive="active-login"
+            class="btn-login"
+            (click)="closeMenu()"
+          >
+            Login
+          </a>
+        </div>
+      }
+    </div>
+  </div>
+</nav>
