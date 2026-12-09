@@ -64,7 +64,7 @@ public class SecurityConfig {
                                         .bearerFormat("JWT")
                         ));
     }
-    
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
@@ -102,10 +102,10 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(auth -> auth
                 // public API
-                .requestMatchers("/api/v1/login", "/api/auth/register").permitAll()
+                .requestMatchers("/api/login", "/api/auth/register").permitAll()
                 // .requestMatchers("/api/users/**").permitAll()
                 // swagger (keep your existing list)
-                .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
+                .requestMatchers("/swagger-ui.html", "/swagger-ui/**").permitAll()
                 // every other API call needs a valid JWT
                 .requestMatchers("/api/**").authenticated()
                 // everything else = Angular files and Angular routes → public

@@ -35,7 +35,7 @@ export class LoginComponent {
     this.auth.login({ email: this.email.trim(), password: this.password }).subscribe({
       next: () => {
         this.isSubmitting.set(false);
-        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/todos';
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/patients';
         this.router.navigateByUrl(returnUrl);
       },
       error: (err: HttpErrorResponse) => {
@@ -43,7 +43,7 @@ export class LoginComponent {
         this.formError.set(
           err.status === 401
             ? 'Incorrect email or password.'
-            : 'Cannot reach the server. Is Spring Boot running on port 8117?'
+            : 'Cannot reach the server. Is Spring Boot running on port 8007?'
         );
         this.isSubmitting.set(false);
       },

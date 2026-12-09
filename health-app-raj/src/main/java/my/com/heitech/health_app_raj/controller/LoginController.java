@@ -17,7 +17,7 @@ import my.com.heitech.health_app_raj.entity.*;
 
 @RestController
 @AllArgsConstructor
-@RequestMapping("api/v1")
+@RequestMapping("api")
 public class LoginController {
 
     private final JwtUtil jwtTokenUtil;
