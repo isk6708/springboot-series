@@ -43,7 +43,7 @@ public class PatientMcpTools {
             @ToolParam(description = "Full name of the patient") String fullname,
             @ToolParam(description = "Unique IC or ID number") String idno,
             @ToolParam(description = "Additional medical details as a JSON string, or null if none") String details) {
-        Patient patient = new Patient(null, fullname, idno, details);
+        Patient patient = new Patient(null, fullname, idno, null, details);
         return patientService.createPatient(patient);
     }
 
@@ -53,7 +53,7 @@ public class PatientMcpTools {
             @ToolParam(description = "Updated full name") String fullname,
             @ToolParam(description = "Updated IC or ID number") String idno,
             @ToolParam(description = "Updated medical details as a JSON string") String details) {
-        Patient updated = new Patient(id, fullname, idno, details);
+        Patient updated = new Patient(id, fullname, idno,null, details);
         return patientService.updatePatient(id, updated);
     }
 
