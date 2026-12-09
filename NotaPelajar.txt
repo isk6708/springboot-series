@@ -131,15 +131,9 @@ ng g i models/auth --type=model
 ng g interceptor interceptors/auth
 ng g guard guards/auth --functional
 
+eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJpc2s2NzA4QHlhaG9vLmNvbSIsImlhdCI6MTc5Njc4MjkxMSwiZXhwIjoxNzk2NzgyOTcxfQ.ZXzdd1p7SojVEuWfwDpQVOS4JkUgxxQF3yPjpULrDQ0OWekcw1s4Ul8DiOSfcRrx
 
-
-
-
-
-
-
-
-
+curl -X GET http://localhost:8007/api/users -H "Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJpc2s2NzA4QHlhaG9vLmNvbSIsImlhdCI6MTc5Njc4MzU4MCwiZXhwIjoxNzk2NzgzNjQwfQ.FgbhbgPx3Q2_CwGAdkMlmF79MVqmDL8uiEUwMfmHWHKHHZRRSiMG28g-TgXh_eAV"
 
 
 
